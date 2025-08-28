@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>SWC Image Compressor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Cyberpunk font vibe -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <!-- Futuristic grid background -->
+  <div class="gridbg"></div>
+  <div class="scanline"></div>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="brand">
+        <div class="logo_glow"></div>
+        <h1 class="title">SWC Image Compressor</h1>
+        <p class="subtitle">Make images lean with no fuss. Faster load, brighter glow.</p>
+      </div>
+      <div class="hero_actions">
+        <button id="downloadAllBtn" class="btn btn_primary" disabled>
+          <span class="btn_glow"></span>
+          Download All
+        </button>
+        <div class="zip_progress">
+          <div id="zipProgressBar" class="zip_bar"></div>
+        </div>
+        <div id="zipStatus" class="zip_status">No files yet</div>
+      </div>
+    </header>
+
+    <section class="panel controls glass">
+      <div class="control">
+        <label for="maxWidth">Max width</label>
+        <input id="maxWidth" type="number" value="1920" min="1" />
+      </div>
+      <div class="control">
+        <label for="maxHeight">Max height</label>
+        <input id="maxHeight" type="number" value="1080" min="1" />
+      </div>
+      <div class="control">
+        <label for="quality">Quality 0 to 1</label>
+        <input id="quality" type="number" step="0.01" min="0" max="1" value="0.8" />
+      </div>
+      <div class="control">
+        <label for="format">Output format</label>
+        <select id="format">
+          <option value="auto" selected>Auto choose best</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/png">PNG</option>
+        </select>
+      </div>
+      <div class="control">
+        <label class="fileButton btn btn_accent">
+          <span class="btn_glow"></span>
+          <input id="fileInput" type="file" accept="image/*" multiple hidden />
+          Choose images
+        </label>
+      </div>
+    </section>
+
+    <section id="dropZone" class="drop_zone glass">
+      <div class="dz_content">
+        <div class="dz_icon">⬚</div>
+        <p>Drag images here or click Choose images</p>
+        <small>PNG JPEG WebP supported</small>
+      </div>
+      <div class="dz_border"></div>
+    </section>
+
+    <section id="results" class="results"></section>
+  </main>
+
+  <!-- JSZip CDN for one click zip -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
