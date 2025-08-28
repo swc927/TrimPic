@@ -95,15 +95,28 @@ async function processOne(file) {
     const { canvas, outWidth, outHeight } = drawToCanvas(bitmap, maxW, maxH);
     bar.style.width = "60%";
 
-    const type = decideType(chosenFormat, file.type);
-    const supportsAlpha = type === "image/webp" || type === "image/png";
-    const wantAlpha = hasAlphaCandidate(file.type);
-    const finalType = wantAlpha && !supportsAlpha ? "image/webp" : type;
+    // Decide final output type
+    let finalType;
+    if (chosenFormat === "auto") {
+      if (hasAlphaCandidate(file.type)) {
+        finalType = "image/webp";
+      } else if (file.type.includes("jpeg") || file.type.includes("jpg")) {
+        finalType = "image/jpeg";
+      } else {
+        finalType = "image/png";
+      }
+    } else {
+      finalType = chosenFormat; // honour manual choice
+    }
 
     const outBlob = await canvasToBlob(canvas, finalType, quality);
     bar.style.width = "85%";
 
-    const bestBlob = outBlob.size < blobOriginal.size ? outBlob : blobOriginal;
+    // Choose which blob to keep
+    const bestBlob =
+      chosenFormat === "auto" && outBlob.size >= blobOriginal.size
+        ? blobOriginal
+        : outBlob;
 
     const previewUrl = URL.createObjectURL(bestBlob);
     img.src = previewUrl;
@@ -165,15 +178,6 @@ function clampNum(v, min, max) {
   return Math.min(max, Math.max(min, isNaN(n) ? min : n));
 }
 
-function decideType(chosen, original) {
-  if (chosen !== "auto") return chosen;
-  if (hasAlphaCandidate(original)) return "image/webp";
-  if (original.includes("jpeg") || original.includes("jpg"))
-    return "image/jpeg";
-  if (original.includes("png") || original.includes("webp"))
-    return "image/webp";
-  return "image/webp";
-}
 function hasAlphaCandidate(mime) {
   return mime.includes("png") || mime.includes("webp");
 }
@@ -279,14 +283,30 @@ async function processAgain(card, id, bitmap, blobOriginal, oldUrl) {
   const { canvas, outWidth, outHeight } = drawToCanvas(bitmap, maxW, maxH);
   bar.style.width = "50%";
 
-  const type = decideType(chosenFormat, blobOriginal.type);
-  const wantAlpha = hasAlphaCandidate(blobOriginal.type);
-  const finalType = wantAlpha && type === "image/jpeg" ? "image/webp" : type;
+  // Same finalType logic as processOne
+  let finalType;
+  if (chosenFormat === "auto") {
+    if (hasAlphaCandidate(blobOriginal.type)) {
+      finalType = "image/webp";
+    } else if (
+      blobOriginal.type.includes("jpeg") ||
+      blobOriginal.type.includes("jpg")
+    ) {
+      finalType = "image/jpeg";
+    } else {
+      finalType = "image/png";
+    }
+  } else {
+    finalType = chosenFormat;
+  }
 
   const outBlob = await canvasToBlob(canvas, finalType, quality);
   bar.style.width = "85%";
 
-  const bestBlob = outBlob.size < blobOriginal.size ? outBlob : blobOriginal;
+  const bestBlob =
+    chosenFormat === "auto" && outBlob.size >= blobOriginal.size
+      ? blobOriginal
+      : outBlob;
 
   const previewUrl = URL.createObjectURL(bestBlob);
   img.src = previewUrl;
@@ -345,7 +365,7 @@ downloadAllBtn.addEventListener("click", async () => {
   );
 
   const timeStamp = new Date().toISOString().replace(/[:.]/g, "");
-  const zipName = `compressed_images_${timeStamp}.zip`;
+  const zipName = `SWC_Image_Compressor_${timeStamp}.zip`;
   downloadBlob(blobZip, zipName);
 
   zipStatus.textContent = `Archive ready: ${total} files`;
