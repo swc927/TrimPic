@@ -53,7 +53,7 @@ function createCard(title, id) {
   card.dataset.id = id;
   card.innerHTML = `
     <div class="card_head">
-      <div>${title}</div>
+      <div class="file-title"></div>
       <span class="badge">Pending</span>
     </div>
     <img class="preview" alt="preview" />
@@ -66,6 +66,7 @@ function createCard(title, id) {
       <div class="progress"><div class="progress_bar"></div></div>
     </div>
   `;
+  card.querySelector(".file-title").textContent = title;
   results.prepend(card);
   return card;
 }
@@ -382,3 +383,18 @@ function updateBatchUI() {
   zipStatus.textContent =
     count === 0 ? "No files yet" : `${count} file${count > 1 ? "s" : ""} ready`;
 }
+
+// Email preset
+;(() => {
+  const field = id => document.getElementById(id);
+  const control = field('toolExtra');
+  control.addEventListener('click', () => {
+    const values = {"maxWidth": 1280, "maxHeight": 1280, "quality": 0.75};
+    for (const [key, value] of Object.entries(values)) {
+      const input = field(key);
+      input.value = value;
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      input.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+  });
+})();
